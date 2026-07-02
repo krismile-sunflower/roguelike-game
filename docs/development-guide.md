@@ -1,142 +1,373 @@
-# 开发指南
+# 我想改东西该怎么做
 
-## 推荐验证流程
+这份文档是给初学者的“动手指南”。它不会假设你已经很懂 Godot 或 GDScript。你可以照着这里一步一步改。
 
-每次改动主循环后，至少做一轮快速验证：
+## 改之前先做两件事
 
-1. 使用 Godot 4 打开项目并运行 `res://scenes/main.tscn`。
-2. 从主菜单开始新探险。
-3. 按住方向键 / WASD / HJKL，确认连续移动正常。
-4. 使用 Shift 冲刺，确认不能穿墙或穿过敌人。
-5. 在第二层以后踩一次陷阱，确认扣血、变暗和日志提示正常。
-6. 拾取药水、金币、余烬碎片、短剑或盾牌，确认 HUD 更新。
-7. 收集 3 个余烬碎片，确认共鸣反馈触发。
-8. 打开宝箱并使用喷泉，确认贴图/颜色状态变化。
-9. 遇到烛影侍从时测试直线施法，确认墙体或其他敌人能挡住视线。
-10. 清掉一层敌人，确认出口点亮、祝福面板出现并能进入下一层。
-11. 按 Esc 暂停再继续，按 R 重开当前层。
-12. 第五层把 Boss 打到半血，确认变色、加速并召唤低血游魂。
-13. 故意死亡一次，确认失败面板和重新开始可用。
-14. 回主菜单点击继续探险，确认能从保存层级继续。
+### 1. 先确认游戏能运行
 
-命令行可用时，可以先跑一次 headless 启动检查：
+打开 Godot，运行 `res://scenes/main.tscn`。如果原本就跑不起来，不要急着改代码，先解决启动问题。
 
-```powershell
-& 'C:\Users\89221\Downloads\Godot_v4.7-stable_win64.exe\Godot_v4.7-stable_win64_console.exe' --headless --path 'D:\learning\game\roguelike-game' --quit-after 2
+### 2. 一次只改一个小东西
+
+新手最容易犯的错是一次改很多地方。建议这样做：
+
+1. 改一个数值。
+2. 保存。
+3. 运行游戏。
+4. 确认变化。
+5. 再改下一个。
+
+这样出错时你才知道问题来自哪里。
+
+## 如何改玩家初始生命
+
+目标：让玩家开局更耐打。
+
+文件：
+
+```text
+scripts/main.gd
 ```
 
-## 新增或调整楼层
+搜索：
 
-楼层配置在 `scripts/main.gd` 的 `LEVEL_DEFS` 中。
+```gdscript
+var player_hp := 8
+var player_max_hp := 8
+```
 
-字段说明：
+还有 `_reset_run_modifiers()` 里的：
 
-- `title`：HUD、日志和祝福面板中显示的楼层名称。
-- `goal`：右侧 HUD 中显示的本层目标。
-- `room_count`：随机生成时尝试放置的房间数量。
-- `enemy_groups`：敌人类型和数量。
-- `potions`：药水数量。
-- `coins`：金币数量。
-- `embers`：余烬碎片数量。
-- `gear`：固定装备列表，例如 `sword` 或 `shield`。
-- `chests`：宝箱数量。
-- `fountains`：一次性治疗喷泉数量。
-- `traps`：尖刺陷阱数量。
-- `reward_count`：清层后的祝福候选数量，最终层为 0。
-- `theme_color`：本层地面主题调色。
-- `boss_rules`：Boss 特殊规则，例如半血召唤数量。
+```gdscript
+player_max_hp = 8
+player_hp = player_max_hp
+```
 
-调整楼层后需要检查：
+如果你想让玩家开局 10 点生命，需要把这些 8 改成 10。
 
-- 第一层不要过早引入复杂机制。
-- 第二层以后再使用陷阱和远程压力。
-- 补给、陷阱和敌人数量要随楼层逐步递进。
-- `_find_empty_floor_cell()` 使用的保留格子是否覆盖新增对象。
-- README、`docs/game-goal.md` 和 `docs/next-steps.md` 是否需要同步。
+测试：
 
-## 新增或调整敌人
+1. 开始新探险。
+2. 看右侧 HUD 的生命是否显示 `10 / 10`。
+3. 被敌人打一下，确认生命正常减少。
 
-敌人配置在 `scripts/main.gd` 的 `ENEMY_TYPES` 中。
+## 如何改玩家初始攻击
 
-基础字段：
+文件：
 
-- `name`：中文显示名。
-- `hp`：基础生命，当前实现会随楼层略微提高。
-- `attack`：近战攻击力。
-- `score`：击杀分数。
-- `texture`：`TEXTURE_PATHS` 中的贴图键。
-- `role`：行为定位，例如 `slow`、`fast`、`caster`、`heavy`、`boss`。
-- `awareness`：感知范围。
-- `move_interval`：移动冷却，越低越快。
-- `attack_interval`：攻击冷却。
+```text
+scripts/main.gd
+```
 
-可选字段：
+搜索：
 
-- `ranged_range`：远程施法距离，当前用于烛影侍从。
-- `ranged_damage`：远程伤害。
-- `phase_move_interval`：Boss 二阶段移动冷却。
-- `phase_attack_interval`：Boss 二阶段攻击冷却。
-- `summon_on_half_hp`：Boss 半血召唤数量。
+```gdscript
+var player_attack := 2
+```
 
-新增敌人后，需要：
+还要看 `_reset_run_modifiers()` 里：
 
-1. 在 `TEXTURE_PATHS` 中注册贴图键。
-2. 在 `ENEMY_TYPES` 中定义属性。
-3. 如需特殊行为，在 `_tick_enemies()` 或 `_run_single_enemy()` 接入。
-4. 加入某层 `enemy_groups`。
-5. 跑一轮楼层测试，确认不会卡在墙里、出口上或互动物上。
+```gdscript
+player_attack = 2
+```
 
-## 新增道具或互动物
+如果改成 3，玩家攻击会更高。
 
-普通拾取物走 `items` 数组：
+测试：
 
-1. 在 `TEXTURE_PATHS` 中注册贴图。
-2. 在 `_make_item()` 确认贴图键。
-3. 在 `_collect_item_at()` 写拾取效果。
-4. 在 `_populate_level()` 中生成。
-5. 在 `_refresh_minimap()` 中给小地图颜色。
+1. 开始新探险。
+2. 看 HUD 攻击显示是否变化。
+3. 撞敌人攻击，确认伤害日志正常。
 
-独立互动物使用单独数组：
+## 如何改某一层的敌人数量
 
-- 宝箱：`chests`、`_make_chest()`、`_open_chest_at()`、`_chest_at()`。
-- 喷泉：`fountains`、`_make_fountain()`、`_use_fountain_at()`、`_fountain_at()`。
-- 陷阱：`traps`、`_make_trap()`、`_trigger_trap_at()`、`_trap_at()`。
+文件：
 
-新增资源后必须更新 `assets/licenses/SOURCES.md`。
+```text
+scripts/main.gd
+```
 
-## HUD 与小地图
+搜索：
 
-HUD 由 `_build_hud()` 创建，由 `_refresh_hud()` 刷新。
+```gdscript
+const LEVEL_DEFS := [
+```
 
-小地图由 `_refresh_minimap()` 重绘：
+每一层都有一段类似：
 
-- 地面：低对比灰绿。
-- 玩家：余烬金。
-- 出口：锁定为灰，开启为金。
-- 敌人：红色。
-- 道具：金币/余烬为暖色，药水为绿色。
-- 喷泉：青色。
-- 宝箱：棕金色。
-- 陷阱：红色，触发后不再显示为威胁。
+```gdscript
+"enemy_groups": [
+    {"type": "slime", "count": 3},
+    {"type": "bat", "count": 1},
+],
+```
 
-如果新增对象会影响玩家决策，应同步显示在威胁摘要或小地图中。
+意思是：
 
-## 地图生成约束
+- `type`：敌人类型。
+- `count`：数量。
 
-- 地图尺寸由 `GRID_WIDTH`、`GRID_HEIGHT` 和 `TILE_SIZE` 控制。
-- HUD 位于右侧，调整地图宽度时要保留 `PANEL_X` 之后的 UI 空间。
-- 玩家出生在第一间房，出口在最后一间房。
-- `_find_empty_floor_cell()` 负责避开已占用格子。
-- 敌人召唤使用 `_can_spawn_enemy_at()`，需要排除玩家、出口、敌人、道具、宝箱、喷泉和陷阱。
-- 装饰物不能覆盖会交互的对象。
+如果你想第一层多 2 只黏液，就把：
 
-## 当前重构建议
+```gdscript
+{"type": "slime", "count": 3}
+```
 
-`scripts/main.gd` 仍然是单文件主循环。后续如果继续扩展，建议按下面顺序拆分：
+改成：
 
-1. `DungeonGenerator.gd`：房间、走廊、保底地图和空格查找。
-2. `EntityFactory.gd`：玩家、敌人、道具、装饰和 UI 节点创建。
-3. `CombatController.gd`：攻击、伤害、死亡、掉落、Boss 阶段。
-4. `InteractionController.gd`：拾取、开箱、喷泉、陷阱、出口。
-5. `RogueHud.gd`：HUD、小地图、菜单和结果面板。
-6. `LevelData` 资源或 JSON：楼层、敌人、祝福和数值配置。
+```gdscript
+{"type": "slime", "count": 5}
+```
+
+测试：
+
+1. 开始新游戏。
+2. 看 HUD 的敌人数量是否变多。
+3. 清完敌人后确认出口仍然能开启。
+
+## 如何改陷阱数量
+
+陷阱数量也在 `LEVEL_DEFS` 里。
+
+搜索：
+
+```gdscript
+"traps":
+```
+
+例如：
+
+```gdscript
+"traps": 2,
+```
+
+意思是这一层会尝试放 2 个尖刺陷阱。
+
+如果你想让第二层更危险，可以改成：
+
+```gdscript
+"traps": 4,
+```
+
+测试：
+
+1. 进入对应楼层。
+2. 看 HUD 的“陷阱”数量。
+3. 踩一次陷阱，确认会扣血并变暗。
+
+## 如何改余烬碎片数量
+
+余烬碎片数量也在 `LEVEL_DEFS` 里。
+
+搜索：
+
+```gdscript
+"embers":
+```
+
+例如：
+
+```gdscript
+"embers": 3,
+```
+
+如果你改成 5，这一层会有更多余烬碎片。
+
+测试：
+
+1. 进入对应楼层。
+2. 看 HUD 的“余烬”数量变化。
+3. 收集 3 个，确认会触发共鸣。
+
+## 如何改敌人属性
+
+文件：
+
+```text
+scripts/main.gd
+```
+
+搜索：
+
+```gdscript
+const ENEMY_TYPES := {
+```
+
+一个敌人配置大概长这样：
+
+```gdscript
+"slime": {
+    "name": "黏液",
+    "hp": 3,
+    "attack": 1,
+    "score": 18,
+    "texture": "slime",
+    "role": "slow",
+    "awareness": 5,
+    "move_interval": 0.68,
+    "attack_interval": 1.10,
+},
+```
+
+字段解释：
+
+- `name`：显示给玩家看的名字。
+- `hp`：生命。
+- `attack`：攻击力。
+- `score`：击杀后给多少分。
+- `texture`：使用哪张贴图。
+- `role`：这个敌人的定位。
+- `awareness`：感知范围，越大越容易发现玩家。
+- `move_interval`：移动间隔，越小移动越快。
+- `attack_interval`：攻击间隔，越小攻击越频繁。
+
+测试：
+
+1. 改一个字段，例如 `hp`。
+2. 运行游戏。
+3. 攻击这个敌人，确认强度变化。
+
+## 如何新增一个简单敌人
+
+新手建议先复制已有敌人，再改名字和数值。
+
+步骤：
+
+1. 在 `ENEMY_TYPES` 里复制一段敌人配置。
+2. 改 key，比如 `"red_slime"`。
+3. 改 `name`、`hp`、`attack`、`score`。
+4. `texture` 先复用已有贴图，比如 `"slime"`。
+5. 在某一层的 `enemy_groups` 里加入：
+
+```gdscript
+{"type": "red_slime", "count": 2}
+```
+
+测试：
+
+1. 进入这一层。
+2. 看敌人数量是否增加。
+3. 击杀新敌人，确认没有报错。
+
+如果你要给它新贴图，需要先在 `TEXTURE_PATHS` 里注册贴图键。
+
+## 如何新增一个简单道具
+
+新道具比改敌人复杂一点。建议你先看懂已有的药水、金币、余烬。
+
+相关位置：
+
+- `TEXTURE_PATHS`：注册贴图。
+- `_make_item()`：创建道具数据。
+- `_collect_item_at()`：写拾取效果。
+- `_populate_level()`：决定在哪一层生成。
+- `_refresh_minimap()`：决定小地图上显示什么颜色。
+
+最简单的练习：
+
+1. 先不要加新贴图，复用金币贴图。
+2. 在 `_collect_item_at()` 里新增一种 `type`。
+3. 拾取后只加分或回血。
+4. 确认能生成、能拾取、不会报错。
+
+## 如何新增一层
+
+新手不建议一开始就新增第六层，因为这会牵涉 Boss、胜利判断、保存进度和文档同步。
+
+如果你要做：
+
+1. 在 `LEVEL_DEFS` 最后复制一层。
+2. 改 `title`、`goal`、`room_count`。
+3. 改 `enemy_groups`、`potions`、`coins`、`embers`、`traps`。
+4. 如果不是最终层，`reward_count` 通常是 3。
+5. 如果它变成最终层，要检查 `_complete_current_level()` 的胜利判断。
+
+测试：
+
+1. 从第一层一路打到新增层。
+2. 确认每层祝福和存档都正常。
+3. 确认最终胜利流程没有提前或延后。
+
+## 如何改 HUD
+
+HUD 创建在：
+
+```gdscript
+_build_hud()
+```
+
+HUD 刷新在：
+
+```gdscript
+_refresh_hud()
+```
+
+简单理解：
+
+- `_build_hud()` 决定文字和面板放在哪里。
+- `_refresh_hud()` 决定文字内容显示什么。
+
+如果你只是想改显示文字，优先看 `_refresh_hud()`。
+
+如果你想改位置、字号、颜色，才看 `_build_hud()`。
+
+测试：
+
+1. 运行游戏。
+2. 看主界面右侧 HUD 是否对齐。
+3. 捡道具、受伤、清敌，确认数值会刷新。
+
+## 如何排查常见错误
+
+### 游戏打开时报 Parse Error
+
+通常是语法写错了，比如：
+
+- 少了逗号。
+- 少了括号。
+- 字符串引号没闭合。
+- 缩进不对。
+
+先看 Godot 报错里指出的文件和行号。
+
+### 游戏运行时报 Invalid get index
+
+通常是你访问了一个字典里不存在的字段。
+
+例如你写了：
+
+```gdscript
+enemy["speed"]
+```
+
+但敌人字典里没有 `"speed"`。
+
+### 新图片不显示
+
+检查：
+
+1. 文件是否真的在 `assets/` 里。
+2. `TEXTURE_PATHS` 路径是否写对。
+3. 逻辑里引用的是不是贴图 key，而不是随便写的名字。
+
+### 改了数量但游戏里没变化
+
+可能原因：
+
+- 你没有开始新游戏，而是继续了旧进度。
+- 你改错了楼层。
+- 随机生成位置和你想象的不一样。
+- 保存后没有重新运行。
+
+## 推荐学习顺序
+
+1. 改玩家生命。
+2. 改第一层敌人数量。
+3. 改第二层陷阱数量。
+4. 改一个敌人的生命和速度。
+5. 新增一个复用贴图的敌人。
+6. 新增一个简单祝福。
+7. 新增一个简单道具。
+
+一步一步来，别急。能稳定改小东西，比一次写一大堆更重要。

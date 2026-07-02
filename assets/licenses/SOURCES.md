@@ -2,6 +2,8 @@
 
 This folder tracks every third-party or downloaded asset used by the game.
 
+Beginner note: this is a license record, not a gameplay tutorial. Do not delete or rewrite source and license entries unless you are also removing or replacing the referenced assets.
+
 ## Required Entry Format
 
 - Asset pack:

@@ -348,6 +348,8 @@ var reward_layer: CanvasLayer
 var reward_title_label: Label
 var reward_body_label: Label
 var reward_buttons: Array[Button] = []
+var reward_card_titles: Array[Label] = []
+var reward_card_bodies: Array[Label] = []
 
 
 func _ready() -> void:
@@ -615,24 +617,32 @@ func _build_hud() -> void:
 	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.105, 0.125, 0.115, 0.96), Color(0.35, 0.46, 0.34, 0.9)))
 	ui_layer.add_child(panel)
 
-	title_label = _make_label(panel, Vector2(18, 14), Vector2(200, 46), "", 21, Color(0.96, 0.92, 0.74, 1.0))
-	depth_label = _make_label(panel, Vector2(18, 66), Vector2(200, 22), "", 15, Color(0.98, 0.75, 0.42, 1.0))
-	hp_label = _make_label(panel, Vector2(18, 96), Vector2(200, 24), "", 17, Color(0.95, 0.46, 0.36, 1.0))
-	attack_label = _make_label(panel, Vector2(18, 122), Vector2(200, 22), "", 15, Color(0.78, 0.86, 0.98, 1.0))
-	dash_label = _make_label(panel, Vector2(18, 146), Vector2(200, 22), "", 15, Color(0.78, 0.92, 0.92, 1.0))
-	score_label = _make_label(panel, Vector2(18, 170), Vector2(200, 22), "", 15, Color(0.94, 0.82, 0.45, 1.0))
-	enemies_label = _make_label(panel, Vector2(18, 194), Vector2(200, 22), "", 15, Color(0.83, 0.74, 0.96, 1.0))
-	threat_label = _make_label(panel, Vector2(18, 222), Vector2(200, 48), "", 14, Color(0.88, 0.78, 0.64, 1.0))
-	goal_label = _make_label(panel, Vector2(18, 280), Vector2(200, 54), "", 14, Color(0.78, 0.84, 0.74, 1.0))
-	status_label = _make_label(panel, Vector2(18, 344), Vector2(200, 48), "", 14, Color(0.78, 0.86, 0.80, 1.0))
-	_make_label(panel, Vector2(18, 406), Vector2(200, 20), "小地图", 13, Color(0.70, 0.78, 0.68, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+	title_label = _make_label(panel, Vector2(16, 14), Vector2(204, 46), "", 20, Color(0.96, 0.92, 0.74, 1.0))
+	depth_label = _make_label(panel, Vector2(16, 62), Vector2(204, 22), "", 14, Color(0.98, 0.75, 0.42, 1.0))
+	_add_separator(panel, 90)
+	hp_label = _make_label(panel, Vector2(16, 102), Vector2(92, 22), "", 15, Color(0.95, 0.46, 0.36, 1.0))
+	attack_label = _make_label(panel, Vector2(122, 102), Vector2(98, 22), "", 15, Color(0.78, 0.86, 0.98, 1.0))
+	dash_label = _make_label(panel, Vector2(16, 128), Vector2(92, 22), "", 15, Color(0.78, 0.92, 0.92, 1.0))
+	score_label = _make_label(panel, Vector2(122, 128), Vector2(98, 22), "", 15, Color(0.94, 0.82, 0.45, 1.0))
+	enemies_label = _make_label(panel, Vector2(16, 154), Vector2(204, 22), "", 15, Color(0.83, 0.74, 0.96, 1.0))
+	_add_separator(panel, 184)
+	_make_label(panel, Vector2(16, 194), Vector2(204, 18), "战术", 12, Color(0.58, 0.68, 0.60, 1.0))
+	threat_label = _make_label(panel, Vector2(16, 216), Vector2(204, 42), "", 14, Color(0.88, 0.78, 0.64, 1.0))
+	_add_separator(panel, 270)
+	_make_label(panel, Vector2(16, 280), Vector2(204, 18), "目标", 12, Color(0.58, 0.68, 0.60, 1.0))
+	goal_label = _make_label(panel, Vector2(16, 302), Vector2(204, 44), "", 13, Color(0.78, 0.84, 0.74, 1.0))
+	status_label = _make_label(panel, Vector2(16, 352), Vector2(204, 38), "", 13, Color(0.78, 0.86, 0.80, 1.0))
+	_add_separator(panel, 402)
+	_make_label(panel, Vector2(16, 412), Vector2(204, 18), "小地图", 12, Color(0.58, 0.68, 0.60, 1.0))
 	minimap_root = Control.new()
-	minimap_root.position = Vector2(18, 430)
-	minimap_root.size = Vector2(200, 82)
+	minimap_root.position = Vector2(16, 434)
+	minimap_root.size = Vector2(204, 102)
 	panel.add_child(minimap_root)
-	log_label = _make_label(panel, Vector2(18, 526), Vector2(200, 88), "", 13, Color(0.68, 0.74, 0.70, 1.0))
+	_add_separator(panel, 548)
+	_make_label(panel, Vector2(16, 558), Vector2(204, 18), "日志", 12, Color(0.58, 0.68, 0.60, 1.0))
+	log_label = _make_label(panel, Vector2(16, 580), Vector2(204, 28), "", 12, Color(0.68, 0.74, 0.70, 1.0))
 
-	var hint := _make_label(panel, Vector2(18, 622), Vector2(200, 34), "Shift 冲刺  |  Esc 暂停  |  R 重开", 12, Color(0.55, 0.63, 0.58, 1.0))
+	var hint := _make_label(panel, Vector2(16, 636), Vector2(204, 22), "Shift 冲刺  |  Esc 暂停  |  R 重开", 11, Color(0.55, 0.63, 0.58, 1.0))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
@@ -715,15 +725,23 @@ func _build_reward_layer() -> void:
 	add_child(reward_layer)
 	_add_overlay_shade(reward_layer, Color(0.02, 0.025, 0.025, 0.70))
 
-	var panel := _make_center_panel(reward_layer, Vector2(720, 390))
-	reward_title_label = _make_label(panel, Vector2(42, 30), Vector2(636, 42), "楼层祝福", 32, Color(0.98, 0.88, 0.58, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
-	reward_body_label = _make_label(panel, Vector2(70, 84), Vector2(580, 54), "出口亮起，但井下还有回声。选择一个祝福，再继续深入。", 17, Color(0.76, 0.86, 0.78, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+	var panel := _make_center_panel(reward_layer, Vector2(690, 390))
+	reward_title_label = _make_label(panel, Vector2(42, 30), Vector2(606, 42), "楼层祝福", 32, Color(0.98, 0.88, 0.58, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+	reward_body_label = _make_label(panel, Vector2(70, 84), Vector2(550, 48), "出口亮起，但井下还有回声。选择一个祝福，再继续深入。", 16, Color(0.76, 0.86, 0.78, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	for i in range(3):
-		var button := _make_button(panel, Vector2(58 + i * 212, 166), Vector2(182, 134), "")
-		button.add_theme_font_size_override("font_size", 15)
+		var card_position := Vector2(42 + i * 216, 158)
+		var button := _make_button(panel, card_position, Vector2(174, 132), "")
+		button.add_theme_font_size_override("font_size", 1)
 		button.pressed.connect(_on_reward_button_pressed.bind(i))
 		reward_buttons.append(button)
-	var hint := _make_label(panel, Vector2(70, 326), Vector2(580, 28), "Enter 选择第一项", 13, Color(0.58, 0.68, 0.60, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+
+		var title := _make_label(panel, card_position + Vector2(14, 26), Vector2(146, 24), "", 16, Color(0.98, 0.92, 0.70, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+		var body := _make_label(panel, card_position + Vector2(14, 58), Vector2(146, 48), "", 13, Color(0.86, 0.92, 0.78, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		reward_card_titles.append(title)
+		reward_card_bodies.append(body)
+	var hint := _make_label(panel, Vector2(70, 326), Vector2(550, 28), "Enter 选择第一项", 13, Color(0.58, 0.68, 0.60, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -1382,10 +1400,16 @@ func _show_reward_choices() -> void:
 		if i < reward_choices.size():
 			button.visible = true
 			button.disabled = false
-			button.text = _format_reward_button_text(reward_choices[i])
+			button.text = ""
+			reward_card_titles[i].visible = true
+			reward_card_bodies[i].visible = true
+			reward_card_titles[i].text = str(reward_choices[i]["title"])
+			reward_card_bodies[i].text = str(reward_choices[i]["description"])
 		else:
 			button.visible = false
 			button.disabled = true
+			reward_card_titles[i].visible = false
+			reward_card_bodies[i].visible = false
 
 	result_layer.visible = false
 	reward_layer.visible = true
@@ -1445,18 +1469,12 @@ func _refresh_hud() -> void:
 	dash_label.add_theme_color_override("font_color", Color(0.64, 0.96, 0.86, 1.0) if dash_cooldown <= 0.0 else Color(0.62, 0.72, 0.78, 1.0))
 	score_label.text = "得分 " + str(GameData.score)
 	enemies_label.text = "敌人 " + str(enemies.size())
-	threat_label.text = "威胁摘要\n陷阱 " + str(_count_armed_traps()) + "  宝箱 " + str(_count_unopened_chests()) + "  喷泉 " + str(_count_unused_fountains()) + "\n余烬 " + str(ember_shards)
-	goal_label.text = "目标\n" + str(level_def["goal"])
 	var unopened_chests := _count_unopened_chests()
 	var unused_fountains := _count_unused_fountains()
 	var armed_traps := _count_armed_traps()
+	threat_label.text = "陷阱 " + str(armed_traps) + "   宝箱 " + str(unopened_chests) + "\n喷泉 " + str(unused_fountains) + "   余烬 " + str(ember_shards)
+	goal_label.text = str(level_def["goal"])
 	var status_text := "出口已开启，踩上去继续。" if exit_open else "清理敌人开启出口。"
-	if unopened_chests > 0:
-		status_text += "\n宝箱 " + str(unopened_chests)
-	if unused_fountains > 0:
-		status_text += "  喷泉 " + str(unused_fountains)
-	if armed_traps > 0:
-		status_text += "  陷阱 " + str(armed_traps)
 	status_label.text = status_text
 	log_label.text = "\n".join(log_lines)
 	_refresh_exit()
@@ -1483,7 +1501,7 @@ func _refresh_minimap() -> void:
 	for child in minimap_root.get_children():
 		child.queue_free()
 
-	var tile_px := 4.0
+	var tile_px := 5.0
 	var map_pixel_size := Vector2(GRID_WIDTH * tile_px, GRID_HEIGHT * tile_px)
 	var offset := Vector2((minimap_root.size.x - map_pixel_size.x) * 0.5, 4.0)
 
@@ -1542,11 +1560,18 @@ func _add_minimap_rect(cell: Vector2i, color: Color, tile_px: float, offset: Vec
 
 
 func _add_log(message: String) -> void:
-	log_lines.push_front(message)
-	while log_lines.size() > 5:
+	log_lines.push_front(_compact_log_message(message))
+	while log_lines.size() > 2:
 		log_lines.pop_back()
 	if log_label != null:
 		log_label.text = "\n".join(log_lines)
+
+
+func _compact_log_message(message: String) -> String:
+	var compact := message.replace("\n", " ")
+	if compact.length() > 14:
+		return compact.substr(0, 13) + "..."
+	return compact
 
 
 func _direction_from_key(keycode: Key) -> Vector2i:
@@ -2105,6 +2130,15 @@ func _make_label(
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)
 	return label
+
+
+func _add_separator(parent: Node, y: float) -> void:
+	var line := ColorRect.new()
+	line.position = Vector2(16, y)
+	line.size = Vector2(204, 1)
+	line.color = Color(0.34, 0.43, 0.32, 0.42)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(line)
 
 
 func _make_button(parent: Node, position_value: Vector2, size_value: Vector2, text_value: String) -> Button:
